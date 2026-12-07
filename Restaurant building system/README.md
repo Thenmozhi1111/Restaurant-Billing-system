@@ -20,7 +20,7 @@ A Flask restaurant ordering and billing website backed by MySQL. Customers can b
 
 1. Open `Restaurant building system.sql` in MySQL Workbench.
 2. Connect to your MySQL server and run the script once on a fresh database. It creates the `RestaurantDB` database, tables, restaurant tables, and sample menu items.
-3. Check the database settings in the root `app.py` and update the host, username, and password to match your local MySQL setup. Do not commit real passwords to a public repository.
+3. Configure the database environment variables listed below. Do not commit database credentials to GitHub.
 
 ## Install and Run
 
@@ -29,7 +29,12 @@ From the project directory, create and activate a virtual environment, then inst
 ```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install Flask mysql-connector-python
+python -m pip install -r requirements.txt
+$env:DB_HOST = "127.0.0.1"
+$env:DB_PORT = "3306"
+$env:DB_USER = "your_mysql_user"
+$env:DB_PASSWORD = "your_mysql_password"
+$env:DB_NAME = "RestaurantDB"
 ```
 
 Start the application from the project directory:
@@ -39,6 +44,20 @@ python app.py
 ```
 
 Open <http://127.0.0.1:5000> in your browser. Use the root `app.py` as the application entry point.
+
+## Deploy to Vercel
+
+The repository includes `vercel.json` to route website requests to the Flask app and `requirements.txt` for Python dependencies. Import the repository into Vercel with the project root as the Root Directory.
+
+For menu and order pages to work, use a hosted MySQL database that is reachable from Vercel. In the Vercel project's **Settings > Environment Variables**, set:
+
+- `DB_HOST` - hosted MySQL server hostname (not `localhost`)
+- `DB_PORT` - MySQL port, usually `3306`
+- `DB_USER` - database username
+- `DB_PASSWORD` - database password
+- `DB_NAME` - database name, usually `RestaurantDB`
+
+Run the SQL setup script against that hosted database, then redeploy after adding or changing environment variables. The home, about, menu overview, and contact pages do not require a database connection. Database-backed pages return HTTP 503 with a configuration message until the database is reachable.
 
 ## Pages
 
@@ -56,6 +75,8 @@ After a valid order is submitted, the application displays the bill. The bill's 
 
 ```text
 app.py                          Flask application entry point
+requirements.txt                Python package dependencies
+vercel.json                     Vercel routing configuration
 Restaurant building system.sql Database schema and sample data
 Templates/                      Jinja HTML templates
 static/                         Images and shared static assets
